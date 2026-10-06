@@ -1312,7 +1312,7 @@ ui:
     to_label: |-
       どこまで
     to_hint: |-
-      取り込むたびに、ここまでを見ます(既定は HEAD)
+      取り込むたびに、ここまでを見ます。HEAD やブランチ名なら、その時の位置まで
     to_head_only: |-
       取り込むたびに、HEAD までを見ます
     uncustom: |-
@@ -1345,6 +1345,20 @@ ui:
       ここまで
     graph_to_title: |-
       このコミットまでレビューします
+    graph_to_name_title: |-
+      この名前までレビューします(取り込むたびに、この名前の今の位置までを見ます)
+    graph_to_name_head: |-
+      今の作業位置。取り込むたびに進む
+    graph_to_name_branch: |-
+      ブランチ。取り込むたびに、その先端まで
+    graph_to_name_tag: |-
+      タグ
+    graph_to_name_remote: |-
+      リモートのブランチ。取り込むたびに、その先端まで
+    graph_to_commit: |-
+      このコミットに固定(動かない)
+    graph_to_commit_title: |-
+      このコミットまでレビューします(取り込んでも、ここから先は見ません)
     graph_from_mark: |-
       基準(含まない)
     graph_more: |-

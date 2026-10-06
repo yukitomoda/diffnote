@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { lib } from '../lib.ts';
 import { server } from '../transport.ts';
-import type { GraphRow, SetupGraph, SetupSpan } from '../model.ts';
+import type { GraphRef, GraphRow, SetupGraph, SetupSpan } from '../model.ts';
 
 /** How tall a row is, and how wide a column of lines (px). */
 var ROW = 26;
@@ -22,6 +22,23 @@ function bend(x1: number, y1: number, x2: number, y2: number): string {
   if (x1 === x2) return 'M' + x1 + ' ' + y1 + 'V' + y2;
   var mid = (y1 + y2) / 2;
   return 'M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + mid + ' ' + x2 + ' ' + mid + ' ' + x2 + ' ' + y2;
+}
+
+/** The names a commit goes by, in the order they are offered as where a
+ * review ends: `HEAD`, the local branches, the tags, the remote ones. */
+var KIND_ORDER: GraphRef['kind'][] = ['head', 'branch', 'tag', 'remote'];
+function namesOf(row: GraphRow): GraphRef[] {
+  return (row.refs || []).slice().sort(function (a, b) { return KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind); });
+}
+
+/** Every name of a graph, for the field where a review ends to offer. */
+export function graphNames(graph: SetupGraph): string[] {
+  var seen: Record<string, boolean> = {};
+  var out: string[] = [];
+  graph.rows.forEach(function (r) {
+    namesOf(r).forEach(function (n) { if (!seen[n.name]) { seen[n.name] = true; out.push(n.name); } });
+  });
+  return out;
 }
 
 /** The lines and the dot of one row (see `GraphRow`). */
@@ -56,8 +73,11 @@ export interface GraphProps {
   /** A commit chosen as the first one reviewed: what to review from (its
    * first parent). */
   onFrom(base: string): void;
-  /** A commit chosen as the last one reviewed. */
+  /** Where the review ends: a name (`HEAD`, a branch: it moves on, and
+   * each review goes as far as it has got), or a commit (it stays). */
   onTo(target: string): void;
+  /** The names the graph has, once it is read. */
+  onNames?(names: string[]): void;
 }
 
 export function CommitGraph(props: GraphProps) {
@@ -70,6 +90,23 @@ export function CommitGraph(props: GraphProps) {
   var _l = useState(false);
   var loading = _l[0];
   var setLoading = _l[1];
+  // The row whose 「ここまで」 asks which of its names (or the commit) it is.
+  var _p = useState<string | null>(null);
+  var picking = _p[0];
+  var setPicking = _p[1];
+  useEffect(function () {
+    if (!picking) return undefined;
+    var away = function (e: MouseEvent) {
+      if (!(e.target instanceof Element && e.target.closest('[data-diffnote-graph-names]'))) setPicking(null);
+    };
+    var key = function (e: KeyboardEvent) { if (e.key === 'Escape') setPicking(null); };
+    document.addEventListener('mousedown', away);
+    document.addEventListener('keydown', key);
+    return function () {
+      document.removeEventListener('mousedown', away);
+      document.removeEventListener('keydown', key);
+    };
+  }, [picking]);
   var latest = useRef(0);
   var load = function (limit: number | null) {
     var n = ++latest.current;
@@ -77,7 +114,11 @@ export function CommitGraph(props: GraphProps) {
     server().get<{ graph: SetupGraph }>('api/setup/graph?repo=' + encodeURIComponent(props.repo) + (limit ? '&limit=' + limit : '')).then(function (res) {
       if (latest.current !== n) return;
       setLoading(false);
-      if (res.ok) { setGraph(res.graph); setError(''); }
+      if (res.ok) {
+        setGraph(res.graph);
+        setError('');
+        if (props.onNames) props.onNames(graphNames(res.graph));
+      }
       else setError(res.error);
     });
   };
@@ -112,8 +153,27 @@ export function CommitGraph(props: GraphProps) {
             {r.parents.length > 0 && <button type="button" class="diffnote-graph__pick" data-diffnote-graph-from title={lib.m('ui.setup.graph_from_title')}
               onClick={function () { props.onFrom(r.parents[0]); }}>{lib.m('ui.setup.graph_from')}</button>}
             {props.canTarget && <button type="button" class="diffnote-graph__pick" data-diffnote-graph-to title={lib.m('ui.setup.graph_to_title')}
-              onClick={function () { props.onTo(r.id); }}>{lib.m('ui.setup.graph_to')}</button>}
+              onClick={function () {
+                // A commit with names: which (a name moves on with what is
+                // done after; the commit stays). Without: the commit.
+                if (namesOf(r).length) setPicking(picking === r.id ? null : r.id);
+                else props.onTo(r.id);
+              }}>{lib.m('ui.setup.graph_to')}</button>}
           </span>
+          {picking === r.id && <span class="diffnote-graph__names" role="menu" data-diffnote-graph-names>
+            {namesOf(r).map(function (n) {
+              return <button type="button" role="menuitem" key={n.kind + n.name} class="diffnote-comment__item" data-diffnote-graph-to-name={n.name}
+                title={lib.m('ui.setup.graph_to_name_title')}
+                onClick={function () { setPicking(null); props.onTo(n.name); }}>
+                <span class={'diffnote-graph__ref is-' + n.kind}>{n.name}</span>
+                <small>{lib.m('ui.setup.graph_to_name_' + n.kind)}</small>
+              </button>;
+            })}
+            <button type="button" role="menuitem" class="diffnote-comment__item" data-diffnote-graph-to-commit title={lib.m('ui.setup.graph_to_commit_title')}
+              onClick={function () { setPicking(null); props.onTo(r.id); }}>
+              <code>{r.short}</code><small>{lib.m('ui.setup.graph_to_commit')}</small>
+            </button>
+          </span>}
         </li>;
       })}
     </ol>}

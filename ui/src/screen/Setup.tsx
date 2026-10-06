@@ -168,8 +168,9 @@ function RangeSaid(props: { row: RepoRow }) {
 /** Where a repository's review starts and ends, side by side: what is
  * chosen for all (or, typed in, for this one alone), and what each review
  * goes up to. */
-function RangeFields(props: { state: SetupState; row: RepoRow; canTarget: boolean; patch(part: Partial<RepoRow>): void }) {
+function RangeFields(props: { state: SetupState; row: RepoRow; canTarget: boolean; names: string[]; patch(part: Partial<RepoRow>): void }) {
   var row = props.row;
+  var list = 'diffnote-setup-names-' + (row.info.path || 'one').replace(/[^A-Za-z0-9_-]/g, '_');
   var base = baseFor(props.state, row);
   var why = row.custom ? lib.m('ui.setup.from_custom')
     : props.state.bulk.mode === 'last' && props.state.kind === 'workspace' ? lib.mf('ui.setup.from_last', { n: String(props.state.bulk.count) })
@@ -184,7 +185,9 @@ function RangeFields(props: { state: SetupState; row: RepoRow; canTarget: boolea
     <label class="diffnote-field">
       <span>{lib.m('ui.setup.to_label')}<small>{lib.m(props.canTarget ? 'ui.setup.to_hint' : 'ui.setup.to_head_only')}</small></span>
       <input type="text" class="diffnote-setup__rev" data-diffnote-setup-to value={props.canTarget ? row.target : 'HEAD'} disabled={!props.canTarget}
+        list={props.canTarget ? list : undefined}
         onInput={function (e) { props.patch({ target: e.currentTarget.value }); }} />
+      {props.canTarget && <datalist id={list}>{props.names.map(function (n) { return <option key={n} value={n} />; })}</datalist>}
     </label>
     <p class="diffnote-setup__said" data-diffnote-setup-said>
       <RangeSaid row={row} />
@@ -200,6 +203,11 @@ export function SetupScreen(props: { setup: SetupData }) {
   var state = _s[0];
   var setState = _s[1];
   var change = function (part: Partial<SetupState>) { setState(function (cur) { return Object.assign({}, cur, part); }); };
+  // The names each repository's graph has (`HEAD`, branches, tags), for the
+  // field where its review ends to offer.
+  var _n = useState<Record<string, string[]>>({});
+  var names = _n[0];
+  var setNames = _n[1];
   var _k = useState(false);
   var choosingKind = _k[0];
   var setChoosingKind = _k[1];
@@ -297,7 +305,7 @@ export function SetupScreen(props: { setup: SetupData }) {
           <legend>{lib.m('ui.setup.range_label')}</legend>
           <RepoHead info={state.git.info} />
           <RangeWatch path="" base={baseFor(state, state.git)} target="HEAD" patch={patchGit} />
-          <RangeFields state={state} row={state.git} canTarget={false} patch={patchGit} />
+          <RangeFields state={state} row={state.git} canTarget={false} names={[]} patch={patchGit} />
         </fieldset>}
 
         {state.kind === 'workspace' && <>
@@ -341,7 +349,7 @@ export function SetupScreen(props: { setup: SetupData }) {
                   {row.custom && <span class="diffnote-setup__badge" data-diffnote-setup-custom>{lib.m('ui.setup.custom_badge')}</span>}
                   <span class="diffnote-setup__summary" data-diffnote-setup-summary><RangeSaid row={row} /></span>
                 </div>
-                {active && <RangeFields state={state} row={row} canTarget={true} patch={patch} />}
+                {active && <RangeFields state={state} row={row} canTarget={true} names={names[path] || ['HEAD']} patch={patch} />}
               </div>;
             })}
             <div class="diffnote-setup__add">
@@ -391,7 +399,8 @@ export function SetupScreen(props: { setup: SetupData }) {
       {activeRow && <aside class="diffnote-setup__side">
         <CommitGraph repo={activeRow.info.path} span={activeRow.span} canTarget={state.kind === 'workspace'}
           onFrom={function (base) { patchActive({ custom: true, base: MANUAL, manual: base.slice(0, 12) }); }}
-          onTo={function (target) { patchActive({ target: target.slice(0, 12) }); }} />
+          onTo={function (target) { patchActive({ target: /^[0-9a-f]{40}$/.test(target) ? target.slice(0, 12) : target }); }}
+          onNames={function (list) { var path = activeRow!.info.path; setNames(function (cur) { return Object.assign({}, cur, { [path]: list }); }); }} />
       </aside>}
 
       {/* What the review takes in, and the button that makes it: always in view. */}

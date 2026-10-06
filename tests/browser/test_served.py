@@ -2765,8 +2765,20 @@ class FirstScreen(ServedCase):
         graph = "[data-diffnote-graph='backend/repo-a']"
         b.click(f"{graph} [data-diffnote-graph-commit='{c2}'] [data-diffnote-graph-from]")
         self.assertTrue(b.wait_exists(f"{row('backend/repo-a')} [data-diffnote-setup-custom]"))
+        # Where it ends, from the graph: a commit with names asks which --
+        # a name, which moves on with what is done after, or the commit.
         b.click(f"{graph} [data-diffnote-graph-commit='{c2}'] [data-diffnote-graph-to]")
+        self.assertTrue(b.wait_exists("[data-diffnote-graph-names]"))
+        self.assertEqual(b.js("[...document.querySelectorAll('[data-diffnote-graph-to-name]')].map(e => e.dataset.diffnoteGraphToName)"), ["HEAD", "feature"])
+        b.click("[data-diffnote-graph-to-commit]")
         self.assertEqual(b.value(to), c2[:12])
+        b.click(f"{graph} [data-diffnote-graph-commit='{c2}'] [data-diffnote-graph-to]")
+        self.assertTrue(b.wait_exists("[data-diffnote-graph-to-name='feature']"))
+        b.click("[data-diffnote-graph-to-name='feature']")
+        self.assertEqual(b.value(to), "feature")
+        self.assertFalse(b.exists("[data-diffnote-graph-names]"), "the choice goes once made")
+        # The field offers the names the graph has.
+        self.assertEqual(b.js("[...document.querySelectorAll('#' + document.querySelector(%s).getAttribute('list') + ' option')].map(o => o.value)" % json.dumps(to)), ["HEAD", "feature", "main"])
         b.click(f"{row('backend/repo-a')} [data-diffnote-setup-uncustom]")
         self.assertTrue(b.wait(f"!document.querySelector({json.dumps(row('backend/repo-a') + ' [data-diffnote-setup-custom]')})"))
         # Another chosen: its range and its history.
@@ -2778,12 +2790,12 @@ class FirstScreen(ServedCase):
         b.set_value("[data-diffnote-setup-add-path]", "docs")
         b.click("[data-diffnote-setup-add]")
         self.assertTrue(b.wait_exists("[data-diffnote-setup-add-error]"))
-        # The review is of repo-a alone, up to `feature`.
+        # The review is of repo-a alone, up to `feature` (by its name).
         self.create()
         files = b.js("[...document.querySelectorAll('%s section.diffnote-file')].map(function (s) { return s.dataset.diffnoteFile; })" % CUR)
         self.assertEqual(files, ["backend/repo-a/a.txt"])
         self.assertIn("1 リポジトリ", b.text("[data-diffnote-base]"))
-        self.assertIn('"target":"' + c2[:12] + '"', harness.member(self.review, "review.jsonl"))
+        self.assertIn('"target":"feature"', harness.member(self.review, "review.jsonl"))
 
 
 class Repositories(ServedCase):

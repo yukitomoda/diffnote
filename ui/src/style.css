@@ -651,6 +651,11 @@ textarea.is-dropping { outline: 2px dashed var(--diffnote-color-accent); outline
 .diffnote-graph__pick { font: inherit; font-size: 11.5px; padding: 1px 8px; color: var(--diffnote-color-fg); background: var(--diffnote-color-bg); border: 1px solid var(--diffnote-color-border); border-radius: 4px; cursor: pointer; }
 .diffnote-graph__pick:hover { border-color: var(--diffnote-color-accent); color: var(--diffnote-color-accent); }
 .diffnote-graph__more { display: block; margin: 6px auto 10px; }
+/* Which name of a commit a review ends at (or the commit itself). */
+.diffnote-graph__names { position: absolute; right: 6px; top: 24px; z-index: 3; display: flex; flex-direction: column; min-width: 16em; padding: 4px; white-space: normal; background: var(--diffnote-color-bg); border: 1px solid var(--diffnote-color-border); border-radius: 8px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18); }
+.diffnote-graph__names .diffnote-comment__item { display: flex; align-items: center; gap: 6px; }
+.diffnote-graph__names small { color: var(--diffnote-color-muted); font-size: 11.5px; }
+.diffnote-graph__row:has([data-diffnote-graph-names]) .diffnote-graph__actions { display: flex; }
 .diffnote-empty h2 { margin-top: 24px; }
 .diffnote-repos { list-style: none; margin: 0 0 16px; padding: 0; }
 .diffnote-repos__item { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--diffnote-color-border); }
