@@ -2731,6 +2731,26 @@ class FirstScreen(ServedCase):
         self.assertEqual(json.loads(harness.member(self.review, "settings.json"))["title"], "最初の画面から")
         self.assertIn('"snapshot_mode":"full"', harness.member(self.review, "review.jsonl"))
 
+    def test_where_it_ends_is_chosen_from_a_list_even_for_a_commit_with_no_name(self):
+        project = os.path.join(self.root, "first-ends")
+        repo = os.path.join(project, "x")
+        os.makedirs(repo)
+        harness.git(repo, "init", "-q", "-b", "main")
+        for n in (1, 2, 3):
+            harness.write(repo, "a.txt", "%d\n" % n)
+            harness.git(repo, "add", "-A")
+            harness.git(repo, "commit", "-q", "-m", "c%d" % n)
+        b = self.start(project, "first")
+        middle = harness.git(repo, "rev-parse", "HEAD~1")
+        graph = "[data-diffnote-graph='x']"
+        self.assertTrue(b.wait_exists(f"{graph} [data-diffnote-graph-commit='{middle}']"))
+        b.click(f"{graph} [data-diffnote-graph-commit='{middle}'] [data-diffnote-graph-to]")
+        self.assertTrue(b.wait_exists("[data-diffnote-graph-names]"), "a list, though there is one thing in it")
+        self.assertFalse(b.exists("[data-diffnote-graph-to-name]"))
+        self.assertEqual(b.value("[data-diffnote-setup-repo='x'] [data-diffnote-setup-to]"), "HEAD", "nothing chosen yet")
+        b.click("[data-diffnote-graph-to-commit]")
+        self.assertEqual(b.value("[data-diffnote-setup-repo='x'] [data-diffnote-setup-to]"), middle[:12])
+
     def test_in_a_project_of_repositories_each_is_a_line_and_the_one_chosen_has_its_range_and_graph(self):
         project = project_of_repos(self.root, "first-ws")
         b = self.start(project, "first")

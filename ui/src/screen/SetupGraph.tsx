@@ -156,10 +156,10 @@ export function CommitGraph(props: GraphProps) {
               onClick={function () { props.onFrom(r.id); }}>{lib.m('ui.setup.graph_from')}</button>
             {props.canTarget && <button type="button" class="diffnote-graph__pick" data-diffnote-graph-to title={lib.m('ui.setup.graph_to_title')}
               onClick={function () {
-                // A commit with names: which (a name moves on with what is
-                // done after; the commit stays). Without: the commit.
-                if (namesOf(r).length) setPicking(picking === r.id ? null : r.id);
-                else props.onTo(r.id);
+                // Which it is to be, said before it is chosen: one of its
+                // names (which moves on with what is done after) or the
+                // commit (which stays) -- the commit alone, if it has none.
+                setPicking(picking === r.id ? null : r.id);
               }}>{lib.m('ui.setup.graph_to')}</button>}
           </span>
           {picking === r.id && <span class="diffnote-graph__names" role="menu" data-diffnote-graph-names>
