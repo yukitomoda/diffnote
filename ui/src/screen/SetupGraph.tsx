@@ -1,5 +1,6 @@
-// A repository's history, drawn as a graph, newest first, to choose where a
-// review starts and ends: on the first screen, beside the form. Where each
+// A repository's history, drawn as a graph, newest first, to choose the two
+// commits a review compares -- their snapshots, the one it compares from and
+// the one it compares up to: on the first screen, beside the form. Where each
 // commit and line goes is the server's to say (`GraphRow`, `src/setup.rs`);
 // this draws it, marks the range the form has, and offers each row's commit
 // as an end of it.
@@ -70,8 +71,8 @@ export interface GraphProps {
   /** Whether where it ends can be chosen (a review of one repository goes
    * to `HEAD`, each time). */
   canTarget: boolean;
-  /** A commit chosen as the first one reviewed: what to review from (its
-   * first parent). */
+  /** A commit chosen as where the review compares from: its snapshot is
+   * what the target's is compared with. */
   onFrom(base: string): void;
   /** Where the review ends: a name (`HEAD`, a branch: it moves on, and
    * each review goes as far as it has got), or a commit (it stays). */
@@ -149,9 +150,10 @@ export function CommitGraph(props: GraphProps) {
           </span>
           <span class="diffnote-graph__at">{lib.formatRecorded(r.at)}</span>
           {from && <span class="diffnote-graph__mark" data-diffnote-graph-from-mark>{lib.m('ui.setup.graph_from_mark')}</span>}
+          {to && <span class="diffnote-graph__mark" data-diffnote-graph-to-mark>{lib.m('ui.setup.graph_to_mark')}</span>}
           <span class="diffnote-graph__actions">
-            {r.parents.length > 0 && <button type="button" class="diffnote-graph__pick" data-diffnote-graph-from title={lib.m('ui.setup.graph_from_title')}
-              onClick={function () { props.onFrom(r.parents[0]); }}>{lib.m('ui.setup.graph_from')}</button>}
+            <button type="button" class="diffnote-graph__pick" data-diffnote-graph-from title={lib.m('ui.setup.graph_from_title')}
+              onClick={function () { props.onFrom(r.id); }}>{lib.m('ui.setup.graph_from')}</button>
             {props.canTarget && <button type="button" class="diffnote-graph__pick" data-diffnote-graph-to title={lib.m('ui.setup.graph_to_title')}
               onClick={function () {
                 // A commit with names: which (a name moves on with what is

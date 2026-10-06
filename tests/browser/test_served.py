@@ -2706,15 +2706,19 @@ class FirstScreen(ServedCase):
         b.set_value("[data-diffnote-setup-from]", "nope")
         self.says("[data-diffnote-setup-said]", "nope")
         self.assertTrue(b.js("document.querySelector('[data-diffnote-setup-create]').disabled"))
-        # The graph: HEAD and its branch named, and a commit chosen as the
-        # first reviewed (what is reviewed from is its parent).
+        # The graph: HEAD and its branch named, and a commit chosen as where
+        # it compares from: that commit's snapshot.
         graph = "[data-diffnote-graph='']"
         self.assertTrue(b.wait_exists(f"{graph} [data-diffnote-graph-ref='HEAD']"))
         head = harness.git(repo, "rev-parse", "HEAD")
-        b.click(f"{graph} [data-diffnote-graph-commit='{head}'] [data-diffnote-graph-from]")
-        self.assertEqual(b.value("[data-diffnote-setup-from]"), harness.git(repo, "rev-parse", "--short=12", "c1"))
+        first = harness.git(repo, "rev-parse", "c1")
+        b.click(f"{graph} [data-diffnote-graph-commit='{first}'] [data-diffnote-graph-from]")
+        self.assertEqual(b.value("[data-diffnote-setup-from]"), first[:12])
         self.says("[data-diffnote-setup-said]", "1 コミット")
-        self.assertTrue(b.wait_exists(f"{graph} [data-diffnote-graph-commit='{head}'][data-diffnote-graph-in]"), "the range is marked")
+        self.assertTrue(b.wait_exists(f"{graph} [data-diffnote-graph-commit='{first}'] [data-diffnote-graph-from-mark]"), "where it compares from")
+        self.assertTrue(b.exists(f"{graph} [data-diffnote-graph-commit='{head}'] [data-diffnote-graph-to-mark]"), "and up to")
+        self.assertTrue(b.exists(f"{graph} [data-diffnote-graph-commit='{head}'][data-diffnote-graph-in]"), "what came after it is marked")
+        self.assertFalse(b.exists(f"{graph} [data-diffnote-graph-commit='{first}'][data-diffnote-graph-in]"))
         self.assertFalse(b.exists(f"{graph} [data-diffnote-graph-to]"), "where it ends is not chosen here")
         b.set_value("[data-diffnote-setup-title]", "最初の画面から")
         b.click("[data-diffnote-setup-more] summary")

@@ -161,9 +161,6 @@ pub struct GraphRow {
     /// When it was committed (RFC 3339, UTC): the page says it in the
     /// reader's time.
     pub at: String,
-    /// Its parents' ids, the first first (none for a first commit): what is
-    /// reviewed from, to take it in.
-    pub parents: Vec<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub refs: Vec<GraphRef>,
     pub lane: usize,
@@ -487,7 +484,6 @@ pub fn graph_of(repo: &Repo, limit: Option<usize>, now: i64) -> Result<Graph> {
                 subject: e.subject.clone(),
             },
             author: e.author.clone(),
-            parents: e.parents.clone(),
             at: time::OffsetDateTime::from_unix_timestamp(e.at)
                 .ok()
                 .and_then(|t| {

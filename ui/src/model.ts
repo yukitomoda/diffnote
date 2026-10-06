@@ -359,8 +359,6 @@ export interface GraphRef {
 export interface GraphRow extends SetupCommit {
   author: string;
   at: string;
-  /** Its parents' ids, the first first. */
-  parents: string[];
   refs?: GraphRef[];
   lane: number;
   up: number[];
