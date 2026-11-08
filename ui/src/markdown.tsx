@@ -85,10 +85,14 @@ export function markdown(
         var before = imageBefore(nodes!, i);
         return before && links && links.image && links.image(before.id || '') ? null : h('br', { key: i });
       }
-      case 'a':
-        return n.href && SAFE_LINK.test(n.href)
-          ? h('a', { key: i, href: n.href, target: '_blank', rel: 'noopener noreferrer' }, kids)
+      case 'a': {
+        if (n.href && SAFE_LINK.test(n.href)) return h('a', { key: i, href: n.href, target: '_blank', rel: 'noopener noreferrer' }, kids);
+        // `[text](src/a.ts:3@1)`: the place, as written in a comment's text.
+        var named = n.ref && links && !inLink ? lib.lineRefs(n.ref, links.has, links.revisions) : [];
+        return named.length === 1 && typeof named[0] !== 'string'
+          ? refLink(named[0], i, links!, kids)
           : h('span', { key: i }, kids);
+      }
       default: return h('span', { key: i }, kids);
     }
   });

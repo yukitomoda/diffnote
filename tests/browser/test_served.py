@@ -2849,6 +2849,22 @@ class BrowserHistory(ServedCase):
         self.assertTrue(b.wait(f"document.querySelector('[data-diffnote-revision-link].is-current').dataset.diffnoteRevisionLink === {json.dumps(original)}"))
         self.assertTrue(b.wait(hover), "the jump (and its highlight) come back too")
 
+    def test_a_link_whose_target_is_a_place_goes_there(self):
+        self.serve()
+        b = self.b
+        card = self.card("mul の型")
+        box = f"#{card} .diffnote-reply textarea"
+        self.write(box, "[割り算のところ](calc.py:14@1) と [ほか](javascript:alert(1))")
+        b.js(f"document.querySelector({json.dumps(box)}).form.requestSubmit()")
+        link = f"#{card} [data-diffnote-lineref]"
+        self.assertTrue(b.wait_exists(link))
+        self.assertEqual(b.text(link), "割り算のところ", "its own words, not the place")
+        # Not a place, not an address: only the words.
+        self.assertEqual(b.count(f"#{card} a[href^='javascript']"), 0)
+        b.click(link)
+        self.assertTrue(b.wait("decodeURIComponent(location.hash).includes('rev=1') && decodeURIComponent(location.hash).includes('at=lines:calc.py:R14')"), b.js("location.hash"))
+        self.assertTrue(b.wait("!!document.querySelector('tr.diffnote-linked')"))
+
     def test_back_and_forward_retrace_a_line_reference_clicked_in_a_comment(self):
         self.serve()
         b = self.b

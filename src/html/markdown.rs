@@ -14,7 +14,7 @@
 //!   inline nodes directly), `pre` (`s` the code, `lang`), `hr`;
 //! - tables: `table` (`al` the columns' alignments: `l`, `c`, `r` or `""`) of
 //!   `thead` (its cells) and `tr`s (their cells), a cell being `td`;
-//! - inline: `em`, `strong`, `del`, `code` (`s`), `a` (`href`), `br`, `file` (`id`,
+//! - inline: `em`, `strong`, `del`, `code` (`s`), `a` (`href`, or `ref`), `br`, `file` (`id`,
 //!   a link that names a file of the bundle, drawn as one to save), `image`
 //!   (`id` of an image of the bundle, `alt`: only a link that names one, see
 //!   `crate::image`).
@@ -130,8 +130,9 @@ pub fn tree(body: &str) -> Vec<Value> {
                 };
                 if matches!(end, TagEnd::CodeBlock) {
                     node["s"] = Value::String(code.take().unwrap_or_default());
-                } else if node["t"] == "a" && node["href"].is_null() {
-                    // A link that goes nowhere safe is its text.
+                } else if node["t"] == "a" && node["href"].is_null() && node["ref"].is_null() {
+                    // A link that goes nowhere safe, and names no place, is
+                    // its text.
                     for child in children {
                         push(&mut stack, child);
                     }
@@ -223,8 +224,14 @@ fn open(tag: &Tag) -> Value {
                 json!({ "t": "file", "id": id })
             } else if safe_link(dest_url) {
                 json!({ "t": "a", "href": dest_url.as_ref() })
-            } else {
+            } else if dest_url.is_empty() || dest_url.starts_with("diffnote-") {
+                // (An image or a file of the bundle with no id: nothing.)
                 json!({ "t": "a" })
+            } else {
+                // Not an address to go to, but maybe a place of the review
+                // (`src/a.ts:3@1`): said as text, for the page to tell, and
+                // never an address.
+                json!({ "t": "a", "ref": dest_url.as_ref() })
             }
         }
         Tag::Image { dest_url, .. } => {
@@ -309,6 +316,11 @@ mod tests {
             let out = json_of(&format!("[t]({good})"));
             assert!(out.contains(r#""href""#), "{good}: {out}");
         }
+        // Anything else is only text, as a place it may be.
+        assert_eq!(
+            json_of("[here](Foo.java:194@1)"),
+            r#"[{"c":[{"c":["here"],"ref":"Foo.java:194@1","t":"a"}],"t":"p"}]"#
+        );
     }
 
     #[test]

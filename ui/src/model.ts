@@ -150,6 +150,9 @@ export interface DocElement {
   lang?: string;
   /** `a`: where it points, if it is one of the addresses we follow. */
   href?: string;
+  /** A link's target that is no address: a place of the review it may name
+   * (`src/a.ts:3@1`), never gone to as an address. */
+  ref?: string;
   /** `table`: how each column is set. */
   al?: (string | null)[];
   /** `image` and `file`: which attachment it shows, and an image's description. */
