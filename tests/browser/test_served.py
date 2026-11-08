@@ -1843,6 +1843,32 @@ class ImageZoom(ServedCase):
         self.assertTrue(b.wait(f"!!document.getElementById({card!r}).querySelector('img.diffnote-image')"))
         return card
 
+    def test_a_line_after_a_picture_comes_right_under_it(self):
+        self.serve()
+        b = self.b
+        card = self.card("mul の型")
+        ident = b.js("""(async function () {
+          var c = document.createElement('canvas'); c.width = 40; c.height = 20;
+          var blob = await new Promise(function (r) { c.toBlob(r, 'image/png'); });
+          return (await Diffnote.api.upload(blob)).id;
+        })()""")
+        box = f"#{card} .diffnote-reply textarea"
+        self.write(box, f"![図](diffnote-image:{ident})\n続きの文")
+        b.js(f"document.querySelector({json.dumps(box)}).form.requestSubmit()")
+        self.assertTrue(b.wait(f"!!document.getElementById({card!r}).querySelector('img.diffnote-image')"))
+        # No break after the picture (it is a line of its own): the words are
+        # the next line, not one more down.
+        shown = b.js(f"""(function () {{
+          var img = [...document.getElementById({card!r}).querySelectorAll('img.diffnote-image')].pop();
+          var p = img.parentElement;
+          var words = [...p.childNodes].filter(function (n) {{ return n.nodeType === 3 && n.data.indexOf('続き') >= 0; }})[0];
+          var r = document.createRange(); r.selectNodeContents(words);
+          var text = r.getBoundingClientRect();
+          return {{ br: !!(img.nextSibling && img.nextSibling.nodeName === 'BR'), gap: Math.round(text.top - img.getBoundingClientRect().bottom), line: parseFloat(getComputedStyle(p).lineHeight) }};
+        }})()""")
+        self.assertFalse(shown["br"], shown)
+        self.assertLess(shown["gap"], shown["line"], shown)
+
     def test_a_picture_opens_by_itself_at_its_own_size_and_escape_closes_it(self):
         self.serve()
         b = self.b

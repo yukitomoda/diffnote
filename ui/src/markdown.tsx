@@ -78,7 +78,13 @@ export function markdown(
         var refs = lib.lineRefs(n.s || '', links.has, links.revisions);
         return refs.length === 1 && typeof refs[0] !== 'string' ? refLink(refs[0], i, links, code) : code;
       }
-      case 'br': return h('br', { key: i });
+      // A picture is a line of its own (`.diffnote-image`): the break after
+      // it would leave an empty line under it. (One not drawn is its words,
+      // in the line: the break stays.)
+      case 'br': {
+        var before = imageBefore(nodes!, i);
+        return before && links && links.image && links.image(before.id || '') ? null : h('br', { key: i });
+      }
       case 'a':
         return n.href && SAFE_LINK.test(n.href)
           ? h('a', { key: i, href: n.href, target: '_blank', rel: 'noopener noreferrer' }, kids)
@@ -86,6 +92,20 @@ export function markdown(
       default: return h('span', { key: i }, kids);
     }
   });
+}
+
+/** The picture node `i` comes right after (with nothing between but white
+ * space), if it does. */
+function imageBefore(nodes: DocNode[], i: number): DocElement | null {
+  for (var j = i - 1; j >= 0; j--) {
+    var n = nodes[j];
+    if (typeof n === 'string') {
+      if (n.trim() === '') continue;
+      return null;
+    }
+    return n.t === 'image' ? n : null;
+  }
+  return null;
 }
 
 // A line of code: its pieces of text, each with the kind of thing it is (a
