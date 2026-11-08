@@ -94,6 +94,10 @@ pub struct ViewModel {
     /// only; the page adds and takes out).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub workspace: Option<WorkspaceInfo>,
+    /// This program's version, for the page to tell whether a newer one has
+    /// been released (served page only, and not when asked not to look).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub app_version: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -544,6 +548,7 @@ pub fn view_model_with(
         refreshable: false,
         making: false,
         workspace: None,
+        app_version: None,
         base: loaded.revisions().next().map(|r| match &r.source {
             crate::model::Source::Git(g) => BaseData::Git {
                 id: g.base.chars().take(7).collect(),
@@ -618,6 +623,7 @@ pub fn served_model_json(
     model.user_settings = Some(crate::user_config::load());
     model.making = served.making;
     model.workspace = served.workspace;
+    model.app_version = served.app_version;
     model_json(&model)
 }
 

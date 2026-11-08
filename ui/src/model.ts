@@ -442,6 +442,8 @@ export interface ViewModel {
   /** Whether the page is the first screen, while there is no review yet
    * (served page only; what it is drawn from is asked for apart). */
   making?: boolean;
+  /** This program's version, to tell a newer release by (served page only). */
+  app_version?: string;
   /** A review of several repositories: which, as it is now (served page only). */
   workspace?: { repos: WorkspaceRepo[] };
 }

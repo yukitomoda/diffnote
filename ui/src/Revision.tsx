@@ -1,4 +1,5 @@
 // One revision: its diff, and everything beside it.
+import { GithubLink } from './GithubLink.tsx';
 import { useContext, useEffect, useMemo } from 'preact/hooks';
 import { lib } from './lib.ts';
 import { UserChip } from './UserChip.tsx';
@@ -125,7 +126,7 @@ export function Revision(props: RevisionProps) {
       </div>
       <div class="diffnote-sidebar__foot">
         {props.author != null && props.onToggleUserSettings && <UserChip name={props.author} open={!!props.userSettingsOpen} onToggle={props.onToggleUserSettings} />}
-        {!hidden && <a class="diffnote-sidebar__github" href="https://github.com/yukitomoda/diffnote" target="_blank" rel="noopener noreferrer">{lib.m('ui.footer.github')}</a>}
+        {!hidden && <GithubLink class="diffnote-sidebar__github" />}
         {/* The lists take a column of the page; this puts them away. All that
             is left of the column then is this button, in the same corner, to
             bring them back. */}

@@ -46,6 +46,8 @@ import type { PullNote } from './screen/General.tsx';
 import { Icon } from './icon.tsx';
 import { RepoButton } from './nav/RepoButton.tsx';
 import { openSearch } from './state/search.ts';
+import { checkRelease } from './state/release.ts';
+import { GithubLink } from './GithubLink.tsx';
 
 function App(props: { model: ViewModel }) {
   var review = useReview(props.model);
@@ -60,6 +62,11 @@ function App(props: { model: ViewModel }) {
     if (model.interactive) seen.set(marksOf(model));
   }, [model.revisions]);
   keepWith(review.actions ? review.actions.setViewed : null);
+  // Whether a newer diffnote has been released (the served page only: an
+  // exported one is passed on, and asks nothing of anyone).
+  useEffect(function () {
+    if (props.model.interactive && props.model.app_version) checkRelease(props.model.app_version);
+  }, []);
   // Where the page is: the revision shown, the settings screen, what it is
   // compared against and the last place jumped to, all of which are in the
   // address (see `state/route.ts`). Where it starts is settled before it is
@@ -320,7 +327,7 @@ function App(props: { model: ViewModel }) {
         with nothing to show yet, the settings screens) have it at the foot
         of the page. */}
     {!making && (model.revisions.length === 0 || (screen != null && !!review.actions)) &&
-      <footer class="diffnote-footer"><a href="https://github.com/yukitomoda/diffnote" target="_blank" rel="noopener noreferrer">{lib.m('ui.footer.github')}</a></footer>}
+      <footer class="diffnote-footer"><GithubLink class="diffnote-footer__link" /></footer>}
   </article>;
 }
 

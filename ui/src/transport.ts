@@ -16,6 +16,9 @@ export interface Transport {
   upload(blob: Blob, name?: string): Promise<UploadAnswer>;
   /** Any other file: its bytes, and what it is called. */
   uploadFile(blob: Blob, name: string): Promise<UploadAnswer>;
+  /** The tag of diffnote's latest release, as GitHub says (null when it
+   * can't be told). */
+  latestRelease?(): Promise<string | null>;
 }
 
 export let transport: Transport | null = null;

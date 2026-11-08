@@ -928,6 +928,43 @@ class Search(ServedCase):
         self.assertTrue(b.wait("CSS.highlights.get('diffnote-search-now').size === 1"))
 
 
+class NewRelease(ServedCase):
+    """A newer release of diffnote is marked, quietly, at the link to it (what
+    GitHub said is kept by the browser for a day: put there, here, so that
+    nothing is asked of it)."""
+
+    def open_with(self, tag, update_check=True):
+        review = os.path.join(self.fresh("release"), "r.diffnote")
+        shutil.copy(self.calc, review)
+        server = Served(review, author="t", update_check=update_check)
+        self.addCleanup(server.stop)
+        b = self.b = self.browser
+        # (The page's own origin, but not the page, to keep it before it looks.)
+        b.open(server.url.split("/?")[0] + "/nothing-here", ready="document.readyState === 'complete'")
+        b.js("localStorage.setItem('diffnote-latest-release', JSON.stringify({at: Date.now(), tag: %s}))" % json.dumps(tag))
+        b.open(server.url)
+        return b
+
+    def test_a_newer_release_is_marked_at_the_link_and_the_link_goes_to_it(self):
+        b = self.open_with("v99.0.0")
+        mark = "[data-diffnote-new-release='v99.0.0']"
+        self.assertTrue(b.wait_exists(mark))
+        self.assertTrue(b.js(f"document.querySelector({json.dumps(mark)}).closest('a').href.endsWith('/releases/latest')"))
+        self.assertIn("v99.0.0", b.js(f"document.querySelector({json.dumps(mark)}).closest('a').title"))
+
+    def test_the_same_or_an_older_one_is_not(self):
+        b = self.open_with("v0.0.1")
+        self.assertTrue(b.wait_exists(".diffnote-sidebar__github"))
+        b.settle()
+        self.assertFalse(b.exists("[data-diffnote-new-release]"))
+
+    def test_nothing_is_looked_at_when_asked_not_to(self):
+        b = self.open_with("v99.0.0", update_check=False)
+        self.assertTrue(b.wait_exists(".diffnote-sidebar__github"))
+        b.settle()
+        self.assertFalse(b.exists("[data-diffnote-new-release]"))
+
+
 class ViewKeptAcrossRuns(ServedCase):
     """How the page is shown is kept in the user settings, so a later run --
     on another port, which the browser keeps apart -- starts the same."""

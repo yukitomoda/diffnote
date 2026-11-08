@@ -529,6 +529,7 @@ impl Server {
         model.user_settings = Some(crate::user_config::load());
         model.making = self.making();
         model.workspace = self.workspace_of(loaded);
+        model.app_version = app_version();
         Ok(model)
     }
 
@@ -723,6 +724,7 @@ impl Server {
                         .unwrap_or(0),
                     making: self.making(),
                     workspace,
+                    app_version: app_version(),
                 },
             )
         }) {
@@ -2405,6 +2407,15 @@ fn attached_name(target: &str) -> Option<String> {
     (name != "image.png").then_some(name)
 }
 
+/// This program's version, for the page to tell whether a newer one has been
+/// released (it asks GitHub itself); none when `DIFFNOTE_NO_UPDATE_CHECK` is
+/// set, and the page doesn't look.
+fn app_version() -> Option<String> {
+    std::env::var_os("DIFFNOTE_NO_UPDATE_CHECK")
+        .is_none()
+        .then(|| env!("CARGO_PKG_VERSION").to_string())
+}
+
 /// `true`, for a field that is so unless said.
 fn yes() -> bool {
     true
@@ -4038,6 +4049,7 @@ mod tests {
                 bundle_size: 0,
                 making: false,
                 workspace: None,
+                app_version: None,
             },
         )
         .unwrap();

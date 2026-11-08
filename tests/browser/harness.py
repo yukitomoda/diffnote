@@ -571,6 +571,7 @@ def diffnote(*args, cwd=None, env=None):
     how a person makes one (see `review_of`)."""
     full_env = dict(os.environ)
     full_env["DIFFNOTE_CONFIG_DIR"] = USER_CONFIG_DIR
+    full_env.setdefault("DIFFNOTE_NO_UPDATE_CHECK", "1")
     if env:
         full_env.update(env)
     return subprocess.run([BIN, *args], cwd=cwd, env=full_env, capture_output=True, text=True, encoding="utf-8")
@@ -710,7 +711,7 @@ class Served:
     """`diffnote review` on a review (`command="open"`: `diffnote open`, the
     review as it is)."""
 
-    def __init__(self, review, cwd=None, extra=(), author="tester", command="review", view=None, keep_view=False):
+    def __init__(self, review, cwd=None, extra=(), author="tester", command="review", view=None, keep_view=False, update_check=False):
         # The server has no --author of its own any more (diffnote config does
         # its job): author=None starts it with whatever is already configured
         # (or, with nothing configured, git config then the login name);
@@ -729,6 +730,11 @@ class Served:
             set_user_view(view)
         env = dict(os.environ)
         env["DIFFNOTE_CONFIG_DIR"] = USER_CONFIG_DIR
+        # (The page asks GitHub for a newer release only where a test wants it.)
+        if update_check:
+            env.pop("DIFFNOTE_NO_UPDATE_CHECK", None)
+        else:
+            env["DIFFNOTE_NO_UPDATE_CHECK"] = "1"
         self.proc = subprocess.Popen([BIN, command, "-f", review, "--no-browser", *extra],
                                      cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
         self.notices = []

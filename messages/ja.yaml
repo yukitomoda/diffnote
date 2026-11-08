@@ -1210,6 +1210,8 @@ ui:
   footer:
     github: |-
       diffnote on GitHub
+    new_release: |-
+      新しいバージョン {version} があります
 
   topbar:
     pull_note_loading: |-

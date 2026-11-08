@@ -58,4 +58,18 @@ export const api: Transport = {
       body: blob,
     });
   },
+  // (Not the server: GitHub, for whether a newer diffnote has been released.)
+  async latestRelease(): Promise<string | null> {
+    try {
+      const response = await fetch('https://api.github.com/repos/yukitomoda/diffnote/releases/latest', {
+        headers: { Accept: 'application/vnd.github+json' },
+        credentials: 'omit',
+      });
+      if (!response.ok) return null;
+      const release = (await response.json()) as { tag_name?: unknown };
+      return typeof release.tag_name === 'string' ? release.tag_name : null;
+    } catch {
+      return null;
+    }
+  },
 };

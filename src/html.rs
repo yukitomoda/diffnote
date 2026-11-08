@@ -192,6 +192,8 @@ pub struct Served {
     pub making: bool,
     /// A review of several repositories: which, as it is now.
     pub workspace: Option<WorkspaceInfo>,
+    /// This program's version, to tell a newer release by (see `app_version`).
+    pub app_version: Option<String>,
 }
 
 fn client_page(

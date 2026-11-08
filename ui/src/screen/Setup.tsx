@@ -2,6 +2,7 @@
 // Shown in place of the review while there is none (`diffnote review` with
 // nothing said); once 「レビューを作る」 is pressed and the server has made
 // it, the page is loaded again, and is the review.
+import { GithubLink } from '../GithubLink.tsx';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { lib } from '../lib.ts';
 import { server } from '../transport.ts';
@@ -435,7 +436,7 @@ export function SetupScreen(props: { setup: SetupData }) {
       {/* What the review takes in, and the button that makes it: always in view. */}
       <div class="diffnote-setup__foot">
         {/* (The page's foot is this bar: the link is at its start.) */}
-        <a class="diffnote-setup__credit" data-diffnote-setup-credit href="https://github.com/yukitomoda/diffnote" target="_blank" rel="noopener noreferrer">{lib.m('ui.footer.github')}</a>
+        <GithubLink class="diffnote-setup__credit" attrs={{ 'data-diffnote-setup-credit': true }} />
         {error && <p class="diffnote-error" data-diffnote-setup-error role="alert">{error}</p>}
         {state.kind !== 'raw' && totals.repos > 0 && <span class="diffnote-setup__totals" data-diffnote-setup-totals>
           {state.kind === 'workspace'
