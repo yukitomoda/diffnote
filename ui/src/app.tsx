@@ -180,13 +180,13 @@ function App(props: { model: ViewModel }) {
   useEffect(function () {
     if (start && start.at) links.jump(start.rev - 1, start.at);
   }, []);
-  // Ctrl+F (⌘F): the review's own search, which has every file, folded or
+  // Ctrl+Shift+F (⌘⇧F): the review's own search, which has every file, folded or
   // not (the browser's finds only what is drawn). From the search's own box,
   // or where no review is shown (a settings screen, the first screen), the
-  // browser's.
+  // browser's. Plain Ctrl+F is always the browser's.
   useEffect(function () {
     var key = function (e: KeyboardEvent) {
-      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'f') return;
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || !e.shiftKey || e.key.toLowerCase() !== 'f') return;
       var at = document.activeElement;
       if (at && at.matches('[data-diffnote-search-input]')) return;
       if (!document.querySelector('.diffnote-revision.is-current') || document.querySelector('[data-diffnote-screen]')) return;

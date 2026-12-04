@@ -1119,7 +1119,7 @@ ui:
     tab_search: |-
       検索
     tab_title: |-
-      検索(Ctrl+F)
+      検索(Ctrl+Shift+F)
     placeholder: |-
       検索
     case_title: |-

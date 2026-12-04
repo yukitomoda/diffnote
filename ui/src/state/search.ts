@@ -1,6 +1,6 @@
 // What the left pane shows (the files and threads, or the search), what is
 // searched for, and which of what was found is the one gone to. Stores, as
-// they are written from the keys (Ctrl+F) as well as from the pane.
+// they are written from the keys (Ctrl+Shift+F) as well as from the pane.
 import { atom } from 'nanostores';
 import { setSidebarHidden } from './view.ts';
 

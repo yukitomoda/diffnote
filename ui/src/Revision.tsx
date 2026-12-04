@@ -109,7 +109,7 @@ export function Revision(props: RevisionProps) {
     <aside class="diffnote-sidebar">
       {!hidden && <SidebarResize />}
       <div class="diffnote-sidebar__lists" id={'rev-' + rev + '-lists'} hidden={hidden}>
-        {/* What the pane shows: the files and threads, or the search (Ctrl+F). */}
+        {/* What the pane shows: the files and threads, or the search (Ctrl+Shift+F). */}
         <div class="diffnote-sidebar__tabs" role="tablist">
           <button type="button" role="tab" class={'diffnote-sidebar__tab' + (view === 'files' ? ' is-on' : '')} data-diffnote-sidebar-tab="files"
             aria-selected={view === 'files'} onClick={showFiles}>{lib.m('ui.search.tab_files')}</button>

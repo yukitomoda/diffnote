@@ -647,7 +647,7 @@ class ExpandLeftOutLines(BrowserCase):
         # No server: what the page carries (here, as text) is what is searched.
         self.open("some")
         b = self.b
-        b.js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'f', ctrlKey: true, bubbles: true}))")
+        b.js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'f', ctrlKey: true, shiftKey: true, bubbles: true}))")
         self.assertTrue(b.wait_exists("[data-diffnote-search-input]"))
         b.set_value("[data-diffnote-search-input]", "row 50")
         self.assertTrue(b.wait("document.querySelector('[data-diffnote-search]').dataset.diffnoteSearchAsked === 'row 50' && document.querySelector('[data-diffnote-search-count]').textContent === '1 件'"))
@@ -856,7 +856,7 @@ class LineLinks(BrowserCase):
     def test_an_exported_page_has_the_search_too(self):
         # Everything it searches is in the page: no server is asked.
         b = self.b
-        b.js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'f', ctrlKey: true, bubbles: true}))")
+        b.js("document.dispatchEvent(new KeyboardEvent('keydown', {key: 'f', ctrlKey: true, shiftKey: true, bubbles: true}))")
         self.assertTrue(b.wait_exists("[data-diffnote-search-input]"))
         b.set_value("[data-diffnote-search-input]", "other.txt")
         self.assertTrue(b.wait("document.querySelector('[data-diffnote-search]').dataset.diffnoteSearchAsked === 'other.txt'"))

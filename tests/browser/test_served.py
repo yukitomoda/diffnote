@@ -714,14 +714,14 @@ class StartsAtTheLatest(ServedCase):
 
 
 class Search(ServedCase):
-    """The search in the left pane (Ctrl+F): the files' names, the diff's
+    """The search in the left pane (Ctrl+Shift+F): the files' names, the diff's
     lines (folded files too) and the comments, each gone to from the list,
     or one after another with Enter."""
 
     def ctrl_f(self):
-        """Ctrl+F where the keys are: whether the page took it."""
+        """Ctrl+Shift+F where the keys are: whether the page took it."""
         return self.b.js("""(function () {
-          var e = new KeyboardEvent('keydown', {key: 'f', ctrlKey: true, bubbles: true, cancelable: true});
+          var e = new KeyboardEvent('keydown', {key: 'f', ctrlKey: true, shiftKey: true, bubbles: true, cancelable: true});
           (document.activeElement || document.body).dispatchEvent(e);
           return e.defaultPrevented; })()""")
 
